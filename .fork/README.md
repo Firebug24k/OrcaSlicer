@@ -33,7 +33,26 @@ Branch `fb/main` = upstream tag `v2.5.2` + the changes below. Built as the flatp
     .fork/install-firebug.sh     # adds remote orcafb (file:///var/lib/orcafb/repo), installs //fb, make-current
 
 The first build compiles every dependency (cached in `/var/tmp/orcafb/state`); later builds
-rebuild only OrcaSlicer itself.
+rebuild only OrcaSlicer itself. The first build took about 85 min, capped at 16 cores
+(`systemctl set-property --runtime orcafb-build CPUQuota=1600%`): the deps step ignores JOBS
+and otherwise pushes firebug's load past 80.
+
+## Hidden test (never Jay's screen or config)
+
+    .fork/test/test-up.sh "Bambu Lab A1 0.4 nozzle"   # config copy (no Orca Cloud token), Xvfb :78
+    systemd-run --unit=orcafb-wm --collect --uid=firebug --gid=firebug --setenv=DISPLAY=:78 \
+        --setenv=HOME=/var/tmp/orcafb/test/home /usr/bin/openbox --sm-disable
+    .fork/test/test-drive.sh      # clicks through Prepare/Device, screenshots + device log lines
+    .fork/test/test-down.sh       # stops it and deletes the copy (it holds the Bambu login)
+
+A window manager is required: without one, GTK popups (the printer dropdown) open unmapped and
+close at once. xfwm4 exits on a missing xfconf; openbox works. Raise the main window to
+2560x1440 first (`xdotool windowmove <id> 0 0 windowsize <id> 2560 1440`); `test-drive.sh`
+coordinates assume that size.
+
+Verified 2026-12-04 on build 41ec0bf: startup on an A1 preset with the X1C last used connected
+the A1; picking X1 Carbon then H2D on Prepare switched the Device tab to X1C then H2D; Sync ran
+with no mismatch warning; returning to Prepare after the switch ran no nozzle sync.
 
 ## Rollback
 

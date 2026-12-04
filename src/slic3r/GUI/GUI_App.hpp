@@ -413,6 +413,13 @@ public:
     Slic3r::DeviceManager* getDeviceManager() { return m_device_manager; }
     bool                   is_blocking_printing(MachineObject *obj_ = nullptr);
     bool                   is_blocking_printing(MachineObject *obj_, const std::string& source_model);
+    // Orca (fb): the Device tab's printer follows a Bambu printer preset (app config
+    // "device_follows_printer_preset"). Returns the printer of the edited preset's model to
+    // select instead of `current`, or nullptr to keep `current`: the option is off, the
+    // preset's model is unknown, `current` already fits it, or none of the user's printers does.
+    MachineObject*         device_for_printer_preset(MachineObject* current);
+    // Selects device_for_printer_preset(<selected printer>) the way the Device tab does.
+    void                   follow_printer_preset_with_device();
     Slic3r::TaskManager*   getTaskManager() { return m_task_manager; }
     HMSQuery* get_hms_query() { return hms_query; }
     NetworkAgent* getAgent() { return m_agent; }

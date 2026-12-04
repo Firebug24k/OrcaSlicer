@@ -127,9 +127,11 @@ public:
     void msw_rescale();
 
     StatusPanel* get_status_panel() {return m_status_info_panel;};
-	void select_machine(std::string machine_sn);
+	// Orca (fb): queue_nozzle_sync=false selects the printer without queueing the multi-extruder nozzle
+	// sync for the next visit to Prepare (used when the selection follows the printer preset).
+	void select_machine(std::string machine_sn, bool queue_nozzle_sync = true);
     // Resets the selected printer's calibration results and syncs the sidebar, without the Device tab.
-    static void on_machine_selected(MachineObject* obj);
+    static void on_machine_selected(MachineObject* obj, bool queue_nozzle_sync = true);
     void on_timer(wxTimerEvent& event);
     void on_select_printer(wxCommandEvent& event);
     void on_printer_clicked(wxMouseEvent &event);

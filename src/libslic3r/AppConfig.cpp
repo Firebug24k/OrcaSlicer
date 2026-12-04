@@ -545,6 +545,11 @@ void AppConfig::set_defaults()
         set_bool("remember_printer_config", true);
     }
 
+    // Orca (fb): the Device tab's printer follows a Bambu printer preset.
+    if (get("device_follows_printer_preset").empty()) {
+        set_bool("device_follows_printer_preset", true);
+    }
+
     if (get("group_filament_presets").empty()) {
         set("group_filament_presets", "1"); // All "0" / None "1" / By Type "2" / By Vendor "3"
     }

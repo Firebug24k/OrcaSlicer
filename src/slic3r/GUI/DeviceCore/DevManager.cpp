@@ -1169,8 +1169,24 @@ namespace Slic3r
             return;
 
         const std::string last_machine = get_user_last_machine();
-        if (!last_machine.empty() && get_my_machine_list(get_current_printer_agent_id()).count(last_machine) != 0)
-            set_selected_machine(last_machine);
+        auto my_machines = get_my_machine_list(get_current_printer_agent_id());
+        std::string target = (!last_machine.empty() && my_machines.count(last_machine) != 0) ? last_machine : std::string();
+
+        // Orca (fb): with "device_follows_printer_preset", connect a printer of the selected preset's
+        // model instead when the last one is another model (e.g. a new window opened on an A1
+        // project after an X1C was last used), so the printer the user would switch away from is
+        // never connected in the first place.
+        if (get_current_printer_agent_id() == BBL_PRINTER_AGENT_ID) {
+            MachineObject* last_obj = target.empty() ? nullptr : my_machines[target];
+            if (MachineObject* follow = GUI::wxGetApp().device_for_printer_preset(last_obj)) {
+                BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ": restoring dev_id=" << follow->get_dev_id()
+                                        << " for the printer preset instead of last dev_id=" << last_machine;
+                target = follow->get_dev_id();
+            }
+        }
+
+        if (!target.empty())
+            set_selected_machine(target);
     }
 
     void DeviceManager::restore_last_machine()

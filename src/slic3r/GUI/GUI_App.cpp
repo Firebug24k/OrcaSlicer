@@ -4405,6 +4405,10 @@ void GUI_App::switch_printer_agent()
                     select_machine(effective_agent_id);
             }
         }
+        // Orca (fb): a Bambu preset names no host to follow, so the Device tab kept the printer
+        // picked there and Prepare flagged the mismatch. Connect a printer of the preset's model.
+        if (effective_agent_id == BBL_PRINTER_AGENT_ID)
+            follow_printer_preset_with_device();
         return;
     }
 
@@ -4419,6 +4423,53 @@ void GUI_App::switch_printer_agent()
 
     // Auto-switch MachineObject (new agent has empty device_info, so always re-select)
     select_machine(effective_agent_id);
+}
+
+MachineObject* GUI_App::device_for_printer_preset(MachineObject* current)
+{
+    if (!app_config || !app_config->get_bool("device_follows_printer_preset") || !m_device_manager || !preset_bundle)
+        return nullptr;
+
+    const std::string preset_model = preset_bundle->printers.get_edited_preset().get_printer_type(preset_bundle);
+    if (preset_model.empty() || DevPrinterConfigUtil::is_optional_printer_model_id(preset_model))
+        return nullptr;
+
+    // A printer that has not reported its model yet can't be judged, so it is never replaced
+    // and never picked.
+    auto model_known = [](MachineObject* obj) {
+        return obj && !obj->printer_type.empty() && !DevPrinterConfigUtil::is_optional_printer_model_id(obj->printer_type);
+    };
+    if (current && (!model_known(current) || DevPrinterConfigUtil::is_printer_model_compatible(preset_model, *current)))
+        return nullptr;
+
+    // Several printers of the model: an online one first, then the list's own order.
+    MachineObject* best = nullptr;
+    for (const auto& [dev_id, obj] : m_device_manager->get_my_machine_list(m_device_manager->get_current_printer_agent_id())) {
+        if (!model_known(obj) || !DevPrinterConfigUtil::is_printer_model_compatible(preset_model, *obj))
+            continue;
+        if (!best || (obj->is_online() && !best->is_online()))
+            best = obj;
+    }
+    return best;
+}
+
+void GUI_App::follow_printer_preset_with_device()
+{
+    if (!m_device_manager)
+        return;
+    MachineObject* target = device_for_printer_preset(m_device_manager->get_selected_machine());
+    if (!target)
+        return;
+
+    const std::string dev_id = target->get_dev_id();
+    BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ": printer preset changed, selecting dev_id=" << dev_id
+                            << " model=" << target->printer_type;
+    // Same flow as picking the printer on the Device tab, minus the nozzle sync it would queue
+    // for the next visit to Prepare: choosing a preset must not rewrite it. Sync stays manual.
+    if (MonitorPanel* monitor = MonitorPanel::if_built())
+        monitor->select_machine(dev_id, false);
+    else if (m_device_manager->set_selected_machine(dev_id))
+        MonitorPanel::on_machine_selected(m_device_manager->get_selected_machine(), false);
 }
 
 void GUI_App::switch_printer_agent_if_pending()

@@ -1797,6 +1797,13 @@ void PreferencesDialog::create_items()
     auto item_remember_printer = create_item_checkbox(_L("Remember printer configuration"), _L("If enabled, Orca will remember and switch filament/process configuration for each printer automatically."), "remember_printer_config");
     g_sizer->Add(item_remember_printer);
 
+    // Orca (fb)
+    auto item_device_follows_preset = create_item_checkbox(_L("Switch the Device printer with the printer preset"),
+        _L("When you choose a Bambu Lab printer preset, the Device tab connects to one of your printers of the same model "
+           "(an online one first). Nozzle and AMS information still sync only when you click Sync."),
+        "device_follows_printer_preset");
+    g_sizer->Add(item_device_follows_preset);
+
     auto item_filament_preset_grouping = create_item_combobox(_L("Group user filament presets"), _L("Group user filament presets based on selection"),
         "group_filament_presets", {_L("All"), _L("None"), _L("By type"), _L("By vendor")}, [](wxString value) {wxGetApp().plater()->sidebar().update_presets(Preset::TYPE_FILAMENT);});
     g_sizer->Add(item_filament_preset_grouping);

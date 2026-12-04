@@ -287,11 +287,13 @@ void MonitorPanel::msw_rescale()
     Refresh();
 }
 
-void MonitorPanel::select_machine(std::string machine_sn)
+void MonitorPanel::select_machine(std::string machine_sn, bool queue_nozzle_sync)
 {
     BOOST_LOG_TRIVIAL(trace) << "Orca diagnostic: MonitorPanel::select_machine queueing machine_sn=" << machine_sn;
     wxCommandEvent *event = new wxCommandEvent(wxEVT_COMMAND_CHOICE_SELECTED);
     event->SetString(machine_sn);
+    // Orca (fb): other senders of this event leave the int at 0, which keeps the queued sync.
+    event->SetInt(queue_nozzle_sync ? 0 : 1);
     wxQueueEvent(this, event);
 }
 
@@ -329,12 +331,12 @@ void MonitorPanel::on_select_printer(wxCommandEvent& event)
     set_default();
     update_all();
 
-    on_machine_selected(dev->get_selected_machine());
+    on_machine_selected(dev->get_selected_machine(), event.GetInt() == 0);
 
     Layout();
 }
 
-void MonitorPanel::on_machine_selected(MachineObject* obj)
+void MonitorPanel::on_machine_selected(MachineObject* obj, bool queue_nozzle_sync)
 {
     if (obj == nullptr)
         return;
@@ -343,7 +345,7 @@ void MonitorPanel::on_machine_selected(MachineObject* obj)
     obj->reset_pa_cali_result();
     Sidebar& sidebar = GUI::wxGetApp().sidebar();
     sidebar.update_sync_status(obj);
-    sidebar.set_need_auto_sync_after_connect_printer(sidebar.need_auto_sync_extruder_list_after_connect_priner(obj));
+    sidebar.set_need_auto_sync_after_connect_printer(queue_nozzle_sync && sidebar.need_auto_sync_extruder_list_after_connect_priner(obj));
 }
 
 void MonitorPanel::on_printer_clicked(wxMouseEvent &event)

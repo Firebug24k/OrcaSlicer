@@ -23,6 +23,14 @@ Branch `fb/main` = upstream tag `v2.5.2` + the changes below. Built as the flatp
      printer preset change), `DeviceManager::load_last_machine()`, `MonitorPanel::select_machine(
      sn, queue_nozzle_sync)`.
 
+2. **No crash when a Bambu Lab hotend-rack printer (P3C, H3C) is on the account** - upstream
+   `cefc5e474` (#17974, merged after 2.5.2 and not in 2.5.3), cherry-picked. Those printers' status
+   messages leave `filam_bak` out of `device.extruder.info`; 2.5.2 read it anyway (undefined
+   behaviour), and a window that received P3C status died within seconds to minutes (SIGABRT or
+   SIGSEGV; seen on firebug 2026-12-06 in the official build and in this fork). This does NOT add
+   the P3C as a printer: its presets and rack support are upstream PR #18012 (open).
+   Drop this commit when rebasing onto a release that contains #17974.
+
 ## Build and install (firebug)
 
     git clone --filter=blob:none -b fb/main https://github.com/Firebug24k/OrcaSlicer /var/tmp/orcafb/OrcaSlicer

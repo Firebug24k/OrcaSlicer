@@ -31,6 +31,14 @@ Branch `fb/main` = upstream tag `v2.5.2` + the changes below. Built as the flatp
    the P3C as a printer: its presets and rack support are upstream PR #18012 (open).
    Drop this commit when rebasing onto a release that contains #17974.
 
+3. **No abort in the AMS sync and Send dialogs when the plate's filament map is short**
+   (`fb_pad_filament_map` in `SyncAmsInfoDialog.cpp` and `SelectMachine.cpp`). Located from two
+   core dumps (assertion `std::vector<int>::operator[]: __n < this->size()` inside
+   `SyncAmsInfoDialog::reset_and_sync_ams_list`, at `m_filaments_map[extruder]`); the session that
+   crashed had a P1S project with a 7-entry plate map switched to the H2D with 8 filaments.
+   NOT reproduced on the hidden display in six attempts, so this guard is unproven against the
+   real trigger; it only replaces an out-of-range read with "nozzle 1". Still unguarded upstream.
+
 ## Build and install (firebug)
 
     git clone --filter=blob:none -b fb/main https://github.com/Firebug24k/OrcaSlicer /var/tmp/orcafb/OrcaSlicer

@@ -144,6 +144,19 @@ namespace fs = boost::filesystem;
 
 namespace Slic3r { namespace GUI {
 
+// Orca (fb): a plate's saved filament_maps can be shorter than the project's filament list (a
+// project made for another printer, then switched to a two-nozzle one). The dialogs below index
+// the map once per project filament; an entry past its end aborted OrcaSlicer in
+// std::vector<int>::operator[] (firebug, 2026-12-05 and 2026-12-06). Missing entries count as
+// nozzle 1, the same default the slicer normalises to.
+static void fb_pad_filament_map(std::vector<int> &map)
+{
+    const auto *bundle = wxGetApp().preset_bundle;
+    const size_t count = bundle ? bundle->filament_presets.size() : 0;
+    if (map.size() < count)
+        map.resize(count, 1);
+}
+
 wxDEFINE_EVENT(EVT_SWITCH_PRINT_OPTION, wxCommandEvent);
 wxDEFINE_EVENT(EVT_UPDATE_USER_MACHINE_LIST, wxCommandEvent);
 wxDEFINE_EVENT(EVT_PRINT_JOB_CANCEL, wxCommandEvent);
@@ -1230,6 +1243,7 @@ bool SelectMachineDialog::do_ams_mapping(MachineObject *obj_,bool use_ams)
 
     if (m_print_type == FROM_NORMAL) {
         m_filaments_map = wxGetApp().plater()->get_partplate_list().get_curr_plate()->get_real_filament_maps(project_config);
+        fb_pad_filament_map(m_filaments_map);
     }
 
     int filament_result = 0;
@@ -5619,6 +5633,7 @@ void SelectMachineDialog::reset_and_sync_ams_list()
     {
         const auto& project_config = preset_bundle->project_config;
         m_filaments_map = wxGetApp().plater()->get_partplate_list().get_curr_plate()->get_real_filament_maps(project_config);
+        fb_pad_filament_map(m_filaments_map);
     }
 
     bool          selected_any      = false;

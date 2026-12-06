@@ -62,6 +62,14 @@ Verified 2026-12-04 on build 41ec0bf: startup on an A1 preset with the X1C last 
 the A1; picking X1 Carbon then H2D on Prepare switched the Device tab to X1C then H2D; Sync ran
 with no mismatch warning; returning to Prepare after the switch ran no nozzle sync.
 
+Verified 2026-12-06 on build e07698308 (flatpak commit 2dbaae33): `test/p3c-soak.sh fb 10` with the
+Device tab on the P3C survived 10 min and 517 status messages without `filam_bak` (the build
+before it died after 20 s, SIGABRT); `test/switch-test.sh` still connected the A1 at startup and
+switched to the H2D with the preset. Both scripts copy the config, run on Xvfb :78 and delete the
+copy. Build a candidate with `BRANCH=fbtest`, install `//fbtest` beside `//fb`, test it, then
+promote: `flatpak build-commit-from --src-ref=app/<id>/x86_64/fbtest <repo> app/<id>/x86_64/fb`
+(same for the `.Locale` runtime), `flatpak build-update-repo`, `flatpak update <id>//fb`.
+
 ## Rollback
 
     flatpak make-current --system com.orcaslicer.OrcaSlicer master   # official 2.5.2 again

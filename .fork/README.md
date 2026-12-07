@@ -78,6 +78,24 @@ copy. Build a candidate with `BRANCH=fbtest`, install `//fbtest` beside `//fb`, 
 promote: `flatpak build-commit-from --src-ref=app/<id>/x86_64/fbtest <repo> app/<id>/x86_64/fb`
 (same for the `.Locale` runtime), `flatpak build-update-repo`, `flatpak update <id>//fb`.
 
+Verified 2026-12-06 on build 7ea893f95 (flatpak commit 74e0a593): `test/switch-test.sh` passed again,
+and the H2D sequence that preceded the abort (P1S project, switch to H2D, nozzle sync, filament sync;
+driven with `test/hid.sh`) opened and closed the sync dialog. The same sequence also survived on the
+build without the guard, so this shows no regression, not a proven fix.
+
+`test/hid.sh` drives the hidden window step by step (`up`, `click X Y`, `key`, `shot`, `log`, `crash`,
+`down`; `up-p3c` starts the `p3c` branch with its own `--datadir` copy and `shared` proves the 2.5.2
+config dir was not written).
+
+## The P3C trial build (branch `fb/p3c`, flatpak branch `p3c`)
+
+Unreleased upstream main + PR #18012 + mlengle's send-dialog fixes + change 1; see the README on that
+branch. On firebug it is installed beside `fb`, never current, and started by
+`~/.local/share/applications/orcaslicer-p3c.desktop` with
+`--datadir ~/.var/app/com.orcaslicer.OrcaSlicer/config/OrcaSlicer-p3c` (a copy made without the login
+files). The branch lives only in block:/root/scratch/orca-p3c until the GitHub token has the
+`workflow` scope (upstream main touches `.github/workflows`).
+
 ## Rollback
 
     flatpak make-current --system com.orcaslicer.OrcaSlicer master   # official 2.5.2 again

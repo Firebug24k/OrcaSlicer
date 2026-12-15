@@ -1,6 +1,7 @@
 # Firebug24k/OrcaSlicer — fork notes
 
-Branch `fb/main` = upstream tag `v2.5.2` + the changes below. Built as the flatpak
+Branch `fb/main` = upstream tag `v2.5.4` + the changes below (rebased from v2.5.2 on 2026-12-15;
+the 2.5.2 version is kept as branch `fb/2.5.2`). Built as the flatpak
 `com.orcaslicer.OrcaSlicer`, branch `fb`, and run on firebug alongside the official install.
 
 ## Changes
@@ -24,12 +25,11 @@ Branch `fb/main` = upstream tag `v2.5.2` + the changes below. Built as the flatp
      sn, queue_nozzle_sync)`.
 
 2. **No crash when a Bambu Lab hotend-rack printer (P3C, H3C) is on the account** - upstream
-   `cefc5e474` (#17974, merged after 2.5.2 and not in 2.5.3), cherry-picked. Those printers' status
-   messages leave `filam_bak` out of `device.extruder.info`; 2.5.2 read it anyway (undefined
-   behaviour), and a window that received P3C status died within seconds to minutes (SIGABRT or
-   SIGSEGV; seen on firebug 2026-12-06 in the official build and in this fork). This does NOT add
-   the P3C as a printer: its presets and rack support are upstream PR #18012 (open).
-   Drop this commit when rebasing onto a release that contains #17974.
+   #17974. Carried as a cherry-pick on 2.5.2; upstream shipped it in 2.5.4 (`3713dd2b3`), so the
+   cherry-pick was dropped in the rebase onto v2.5.4. 2.5.2 read `filam_bak` from
+   `device.extruder.info` without checking, and a window that received P3C status died within
+   seconds to minutes. This does NOT add the P3C as a printer: its presets and rack support are
+   upstream PR #18012.
 
 3. **No abort in the AMS sync and Send dialogs when the plate's filament map is short**
    (`fb_pad_filament_map` in `SyncAmsInfoDialog.cpp` and `SelectMachine.cpp`). Located from two
@@ -98,9 +98,9 @@ files). The branch lives only in block:/root/scratch/orca-p3c until the GitHub t
 
 ## Rollback
 
-    flatpak make-current --system com.orcaslicer.OrcaSlicer master   # official 2.5.2 again
+    flatpak make-current --system com.orcaslicer.OrcaSlicer master   # official build (2.5.2) again
     flatpak uninstall --system com.orcaslicer.OrcaSlicer//fb          # optional
 
 ## Upstream updates
 
-    git fetch upstream --tags && git rebase --onto vX.Y.Z v2.5.2 fb/main   # then build + install
+    git fetch upstream --tags && git rebase --onto vX.Y.Z v2.5.4 fb/main   # then build + install

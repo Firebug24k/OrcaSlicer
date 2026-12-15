@@ -83,6 +83,13 @@ and the H2D sequence that preceded the abort (P1S project, switch to H2D, nozzle
 driven with `test/hid.sh`) opened and closed the sync dialog. The same sequence also survived on the
 build without the guard, so this shows no regression, not a proven fix.
 
+Verified 2026-12-15 on build d1265967f (v2.5.4 + the fork; flatpak commit 34273638, promoted from
+`fbtest` to `fb`): `test/switch-test.sh` connected the preset's printer at startup and followed the preset
+to the H2D (Device tab screenshot shows the H2D, no mismatch warning); `test/p3c-soak.sh fbtest 10`
+survived 10 min and 520 P3C status messages without `filam_bak`. The 2.5.2 build it replaced was flatpak
+commit 74e0a593 (`flatpak update --system --commit=74e0a593ec54b7237c010836234ddbb06bfd410cd80af1edb25501a6472c8f04
+com.orcaslicer.OrcaSlicer//fb` goes back to it while the repo still holds it).
+
 `test/hid.sh` drives the hidden window step by step (`up`, `click X Y`, `key`, `shot`, `log`, `crash`,
 `down`; `up-p3c` starts the `p3c` branch with its own `--datadir` copy and `shared` proves the 2.5.2
 config dir was not written).
